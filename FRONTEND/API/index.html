@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sinh viên</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js"></script>
+    
+</head>
+<body>
+    <h1>Quản lý sinh viên</h1>
+    <section class="container">
+        <h2>Thêm sinh viên mới</h2>
+        <from class="studentFrom">
+            <div class="from-grid">
+                <input type="text" id="maSinhVien" placeholder="Mã sinh viên"required>
+                <input type="text" id="hoten" placeholder="HỌ và tên"required>
+                <input type="number" id="tuoi" placeholder="Tuổi"required>
+                <input type="text" id="chuyenNganh" placeholder="Chuyên ngành"required>
+                <input type="number" id="diemTrungBinh" placeholder="Điểm trung bình"required>
+                
+                <button type="submit">Thêm sinh viên</button>
+                
+            </div>
+        </from>
+    </section>
+    <section class="container">
+        <div class="tittlerow">
+            <h2>Danh sách sinh viên</h2>
+            <button id="reloadBtn" class="btn-reload">Tải lại</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Mã SV</th>
+                    <th>Họ và tên</th>
+                    <th>Tuổi</th>
+                    <th>Chuyên ngành</th>
+                    <th>Điểm TB</th>
+                    <th>Học bổng</th>
+                    <th>Thao tác</th>
+                </tr>
+                <tbody id="studentTable"></tbody>
+            </thead>
+        </table>
+    </section>
+</body>
+</html>

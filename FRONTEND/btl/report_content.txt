@@ -1,0 +1,239 @@
+# BÁO CÁO BÀI TẬP LỚN HỌC PHẦN THIẾT KẾ, LẬP TRÌNH FRONT-END
+## ĐỀ TÀI: XÂY DỰNG NỀN TẢNG CHIA SẺ VÀ TÌM KIẾM TÀI LIỆU HỌC TẬP TRỰC TUYẾN CHO SINH VIÊN (STUDYNOTES)
+
+---
+
+### LỜI NÓI ĐẦU
+
+Trong kỷ nguyên số hóa, giáo dục trực tuyến và các phương thức hỗ trợ học tập dựa trên công nghệ đã trở thành phần không thể thiếu đối với sinh viên. Nhận thấy nhu cầu trao đổi tri thức, lưu trữ ghi chú cá nhân và chia sẻ nguồn tài liệu học tập trong cộng đồng sinh viên Trường Đại học Đại Nam, nhóm chúng em đã quyết định thực hiện đề tài bài tập lớn: "Xây dựng nền tảng chia sẻ và tìm kiếm tài liệu học tập trực tuyến cho sinh viên" với sản phẩm cốt lõi là ứng dụng web "StudyNotes" (tiền thân là dự án ScholarHub).
+
+StudyNotes không đơn thuần là một kho lưu trữ tài liệu tĩnh mà được thiết kế như một hệ sinh thái học tập tương tác. Ứng dụng cung cấp các công cụ biên tập ghi chú thông minh, vẽ tay phác thảo trực quan, hệ thống tiền tệ ảo (Xu) để mua bán tài liệu VIP, trang quản trị toàn diện, bảng tin hoạt động và hệ thống chat hỗ trợ trực tuyến. Về mặt kỹ thuật, dự án áp dụng các tiêu chuẩn thiết kế hiện đại, kết hợp sức mạnh của jQuery, khung giao diện Bootstrap 5, kiến trúc quản lý trạng thái client-side và kết nối API RESTful (MockAPI).
+
+Báo cáo này được cấu trúc thành 6 chương, trình bày toàn diện từ cơ sở lý thuyết, phân tích hệ thống, thiết kế giao diện cho đến chi tiết mã nguồn triển khai và kiểm thử hệ thống. Chúng em hy vọng đề tài sẽ là nguồn tài liệu hữu ích và là bước đệm vững chắc cho việc tiếp cận lập trình front-end chuyên nghiệp.
+
+Chúng em xin chân thành cảm ơn Thầy giáo ThS. Lê Tuấn Anh cùng các thầy cô trong Khoa Công nghệ Thông tin đã nhiệt tình hướng dẫn, chỉ bảo để nhóm hoàn thành tốt đồ án này!
+
+---
+
+### BẢNG PHÂN CÔNG NHIỆM VỤ
+
+| STT | Họ và tên | MSSV | Nhiệm vụ thực hiện | Tỷ lệ đóng góp |
+|:---:|---|---|---|:---:|
+| 1 | Thành viên 1 | XXXXXXXX | Xây dựng core Front-end (note.js, layout.js, canvas), chuẩn hóa giao diện UI/UX | 35% |
+| 2 | Thành viên 2 | XXXXXXXX | Triển khai hệ thống tài liệu, trang quản trị Admin, kết nối MockAPI (admin.js, api.js) | 35% |
+| 3 | Thành viên 3 | XXXXXXXX | Xây dựng hệ thống Xu, Profile, Auth, kiểm thử hệ thống và viết báo cáo BTL | 30% |
+
+---
+
+### CHƯƠNG 1. TỔNG QUAN VỀ THIẾT KẾ VÀ LẬP TRÌNH FRONT-END
+
+#### 1.1. Lập trình Front-End và xu hướng Single Page Application (SPA)
+Lập trình Front-End là quá trình chuyển đổi các ý tưởng thiết kế thành giao diện tương tác trên trình duyệt web. Xu hướng phát triển web hiện đại đang chuyển dịch từ các mô hình trang tĩnh sang các ứng dụng web đơn trang (Single Page Applications - SPAs) có tốc độ phản hồi cực nhanh, không cần tải lại toàn bộ trang khi điều hướng. Để theo kịp xu hướng này, lập trình viên cần làm chủ bộ ba công nghệ cốt lõi: HTML5 (Cấu trúc), CSS3 (Giao diện) và JavaScript (Logic tương tác).
+
+#### 1.2. HTML5 và các API tích hợp
+HTML5 đánh dấu bước ngoặt lớn với các thẻ ngữ nghĩa (Semantic Tags) như `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`, giúp tối ưu hóa SEO và tăng khả năng truy cập (Accessibility). Quan trọng hơn, HTML5 tích hợp sẵn các API mạnh mẽ:
+- **Canvas API**: Hỗ trợ vẽ đồ họa 2D động bằng JavaScript, được nhóm áp dụng để xây dựng tính năng vẽ tay phác thảo.
+- **Web Storage API**: Cung cấp `localStorage` và `sessionStorage` để lưu trữ dữ liệu lớn ở phía client, giải quyết bài toán lưu trữ trạng thái người dùng an toàn.
+
+#### 1.3. CSS3 và Bố cục hiện đại
+CSS3 mang lại khả năng tùy biến giao diện mạnh mẽ với hiệu ứng chuyển động mượt mà (transitions) và biến toàn cục (CSS Variables). Các mô hình bố cục hiện đại giúp việc căn chỉnh phần tử trở nên linh hoạt:
+- **Flexbox (Flexible Box Layout)**: Mô hình bố cục một chiều, cực kỳ tối ưu cho việc phân bổ không gian và căn giữa phần tử.
+- **Grid Layout**: Mô hình bố cục hai chiều, cho phép xây dựng lưới giao diện phức tạp.
+- **Media Queries**: Nền tảng của thiết kế đáp ứng (Responsive Web Design), giúp trang web hiển thị tối ưu trên đa thiết bị.
+
+#### 1.4. ES6+ JavaScript và Lập trình hướng sự kiện
+JavaScript (JS) đóng vai trò điều khiển hành vi của trang web. Kể từ ES6+, JS đã trở nên mạnh mẽ hơn với các cú pháp mới như khai báo biến khối (`let`, `const`), Arrow Functions, Template Literals, Destructuring và Modules.
+Mô hình lập trình hướng sự kiện (Event-Driven) thông qua vòng lặp sự kiện (Event Loop) là xương sống của tương tác người dùng. Kỹ thuật ủy quyền sự kiện (Event Delegation) giúp tối ưu hiệu năng khi xử lý sự kiện cho các phần tử DOM sinh ra động.
+
+---
+
+### CHƯƠNG 2. THƯ VIỆN JQUERY VÀ KHUNG GIAO DIỆN BOOTSTRAP 5
+
+#### 2.1. Thư viện jQuery - "Write less, do more"
+jQuery là thư viện JavaScript nổi tiếng giúp đơn giản hóa việc thao tác DOM, xử lý sự kiện và thực hiện AJAX. Nhờ jQuery, các thao tác truy vấn và thay đổi nội dung phức tạp bằng Vanilla JS được thu gọn tinh tế. Thay vì `document.getElementById`, ta chỉ cần dùng bộ chọn `$('#id')`. Trong StudyNotes, jQuery được sử dụng rộng rãi để tạo ra các tương tác mượt mà, render danh sách dữ liệu động bằng `.append()` và quản lý sự kiện qua phương thức `.on()`.
+
+#### 2.2. Khung giao diện Bootstrap 5 và Mobile-First
+Bootstrap 5 là UI Framework CSS phổ biến, hoạt động theo triết lý Mobile-First (Thiết kế cho di động trước) và loại bỏ hoàn toàn phụ thuộc vào jQuery của các phiên bản cũ. Hệ thống lưới (Grid System) 12 cột sử dụng Flexbox cho phép chia bố cục linh hoạt thông qua các class như `col-12 col-md-8 col-lg-9`.
+
+#### 2.3. Áp dụng Bootstrap 5 vào StudyNotes
+Chúng em đã tận dụng tối đa hệ thống Grid và UI Components của Bootstrap 5:
+- **Hệ thống Grid**: Phân chia giao diện chính thành bố cục 3 cột linh hoạt (`col-md-2`, `col-md-7`, `col-md-3`), tự động thu gọn sidebar trên màn hình nhỏ.
+- **Thanh điều hướng Navbar**: Có khả năng collapse thành nút hamburger trên thiết bị di động.
+- **Card & Modals**: Sử dụng `.card` cho hiển thị tài liệu học tập, và `.modal` cho các hộp thoại xác nhận hoặc xem chi tiết.
+- **Utility Classes**: Sử dụng rộng rãi các lớp khoảng cách (`m*`, `p*`), căn chỉnh văn bản (`text-center`), màu sắc (`bg-primary`, `text-muted`) giúp giảm thiểu việc viết CSS thủ công.
+
+---
+
+### CHƯƠNG 3. KIẾN TRÚC CLIENT-SIDE VÀ TÍCH HỢP MOCKAPI
+
+#### 3.1. Kiến trúc lưu trữ lai (Hybrid Data Architecture)
+Để vận hành trơn tru mà không cần Backend server phức tạp, StudyNotes áp dụng kiến trúc lưu trữ lai độc đáo:
+- **Client-side (LocalStorage)**: Lưu trữ các dữ liệu cá nhân yêu cầu tốc độ phản hồi tức thời như: phiên đăng nhập (`studynotes_current_user`), danh sách ghi chú cá nhân, hình vẽ Canvas (`canvasData`), danh sách tài liệu yêu thích, lịch sử mua tài liệu, và luồng chat hỗ trợ riêng.
+- **Remote (MockAPI)**: Đóng vai trò như CSDL trung tâm toàn cầu, lưu trữ danh mục tài liệu chia sẻ (`/documents`), danh sách tài khoản người dùng (`/subjects` endpoint) và điểm tích lũy.
+
+#### 3.2. Chuẩn hóa dữ liệu (Data Normalization Layer)
+Do hạn chế của công cụ MockAPI miễn phí thường sinh ra dữ liệu giả (placeholder data) ngẫu nhiên, chúng em đã xây dựng một hàm chuẩn hóa `normalizeDocument()` trong `data-service.js`. Hàm này sử dụng ID của tài liệu làm hạt giống (seed) để thuật toán sinh ngẫu nhiên có tính tất định (deterministic) tự động gán tên tài liệu, môn học, tác giả chuẩn tiếng Việt (ví dụ: gán vào môn "Cấu trúc dữ liệu & Giải thuật", tác giả "Sinh viên DNU").
+
+Đặc biệt, hệ thống sử dụng **Pollinations AI** để tự động tạo ảnh bìa tài liệu tuyệt đẹp thông qua việc truyền prompt AI được mã hóa URL:
+```javascript
+const prompt = encodeURIComponent(`Education background related to ${titleForImage}...`);
+coverImage = `https://image.pollinations.ai/prompt/${prompt}?width=600&height=340&nologo=true`;
+```
+Cùng với đó, avatar mặc định của người dùng được tự động sinh ra nhờ tích hợp **DiceBear API**.
+
+#### 3.3. Lập trình bất đồng bộ với Fetch API và Async/Await
+Module `api.js` được xây dựng bằng cú pháp `async/await` và Fetch API để giao tiếp với MockAPI. Kỹ thuật này giúp các lệnh gọi mạng (lấy danh sách tài liệu, cập nhật điểm Xu) không làm treo giao diện. Mọi thao tác đều có cơ chế dự phòng (fallback) tự động lưu vào LocalStorage nếu mạng lỗi, đảm bảo ứng dụng không bao giờ bị sập (crash).
+
+---
+
+### CHƯƠNG 4. GIỚI THIỆU VÀ PHÂN TÍCH HỆ THỐNG STUDYNOTES
+
+#### 4.1. Tổng quan dự án và tính năng cốt lõi
+StudyNotes là nền tảng ứng dụng web học tập tương tác, đổi tên từ dự án ScholarHub, tập trung vào ba giá trị cốt lõi:
+- **Công cụ ghi chú thông minh**: Kết hợp soạn thảo văn bản và vẽ phác thảo.
+- **Kho tài liệu chia sẻ**: Sinh viên đóng góp, phân loại theo môn học trường ĐH Đại Nam.
+- **Hệ thống Game hóa học tập (Gamification)**: Tích hợp hệ thống tiền tệ ảo (Xu) và điểm tích lũy.
+
+#### 4.2. Cấu trúc thư mục dự án đầy đủ
+Dự án được phân chia module rõ ràng giữa HTML, CSS, và JS:
+```
+StudyNote/
+├── index.html                  # Trang chủ
+├── html/                       # Chứa các giao diện phân hệ
+│   ├── admin.html              # Bảng điều khiển quản trị viên
+│   ├── documents.html          # Kho tài liệu và bộ lọc
+│   ├── favorites.html          # Tài liệu yêu thích
+│   ├── leaderboard.html        # Bảng xếp hạng điểm số
+│   ├── login.html, register.html, profile.html # Phân hệ người dùng
+│   ├── note.html               # Ứng dụng ghi chép vẽ tay
+│   ├── subjects.html           # Danh sách môn học
+│   └── upload.html             # Đăng tải tài liệu chờ duyệt
+├── css/
+│   └── studynotes.css          # CSS thiết kế hệ thống (gần 900 dòng)
+└── js/                         # Logic nghiệp vụ
+    ├── admin.js                # Xử lý 7 tab quản trị (638 dòng)
+    ├── api.js, data-service.js, seed-data.js # Tầng kết nối & dữ liệu
+    ├── auth.js, profile.js     # Xác thực và quản lý ví Xu
+    ├── components.js           # Xây dựng Card, Modal, Đánh giá sao
+    ├── layout.js, nav.js       # Khởi tạo khung giao diện, Activity feed, Chat
+    ├── note.js                 # Xử lý Summernote và tọa độ Canvas
+    └── documents-page.js, subjects-page.js, leaderboard-page.js
+```
+
+#### 4.3. Các phân hệ hệ thống tiên tiến
+
+1. **Hệ thống tiền tệ ảo (Xu) & Tài liệu VIP**: Mọi tương tác đều được số hóa. Sinh viên nhận 50 Xu khi đăng ký, +10 Xu khi upload tài liệu thành công. Khoảng 20% tài liệu chất lượng cao được hệ thống định giá VIP (50, 100, 200 Xu). Người dùng có thể "nạp Xu" ở trang Cá nhân để mua tài liệu VIP.
+
+2. **Trang Quản trị (Admin Panel)**: Một hệ thống đồ sộ tại `admin.js` gồm 7 tab:
+   - Thống kê (tổng lượt xem, lượt tải).
+   - Quản lý tài liệu (thêm/sửa/xóa).
+   - Duyệt tài liệu chờ (Pending Approval workflow).
+   - Quản lý Môn học và Người dùng.
+   - Hỗ trợ Chat trực tuyến (trả lời tin nhắn sinh viên).
+   - Quản lý Báo cáo lỗi tài liệu.
+
+3. **Hệ thống Chat Hỗ trợ & Bảng tin hoạt động (Activity Feed)**: Tích hợp nút Chat trôi nổi. Tin nhắn được lưu qua `localStorage`. Tính năng bảng tin (Ticker) liên tục hiển thị hoạt động mới của cộng đồng và tự động đồng bộ chéo giữa các tab trình duyệt bằng sự kiện `window.addEventListener('storage')`.
+
+4. **Đánh giá và Báo cáo tài liệu**: Người dùng có thể chấm điểm (Star Rating) và gửi báo cáo lỗi tài liệu. Dữ liệu được lưu trong LocalStorage và chuyển đến trang Admin.
+
+#### 4.4. Quyết định loại bỏ tính năng điểm danh Face ID
+Ban đầu hệ thống dự kiến có điểm danh bằng Face ID (dùng thư viện `face-api.js`). Tuy nhiên, nhóm đã loại bỏ do: (1) Mô hình nhận diện quá nặng gây lag trình duyệt; (2) Rủi ro bảo mật dữ liệu sinh trắc học; (3) Tỉ lệ nhận diện sai do môi trường ánh sáng. Quyết định này giúp tối ưu hiệu năng web.
+
+---
+
+### CHƯƠNG 5. CHI TIẾT TRIỂN KHAI PHÂN HỆ VÀ THIẾT KẾ GIAO DIỆN
+
+#### 5.1. Triển khai Giao diện chung và Activity Feed
+Tệp `layout.js` khởi tạo bố cục 3 cột, tự động render Navbar, Sidebar và Rightbar (chứa tiện ích Đồng hồ đếm ngược mùa thi). Bảng tin hoạt động (Activity Toast) được triển khai qua cơ chế polling LocalStorage cứ mỗi 4 giây, hiển thị các thông báo như "Nguyễn Văn A đã tải lên tài liệu mới".
+
+#### 5.2. Triển khai Hệ thống Xu và Mua tài liệu (components.js & auth.js)
+Tệp `components.js` xây dựng động các Card tài liệu với nhãn dán FREE hoặc VIP (Icon Vương miện). Khi xem chi tiết tài liệu VIP, hàm `purchaseDocument()` trong `auth.js` sẽ kiểm tra số dư ví Xu:
+```javascript
+if ((user.so_xu || 0) < price) {
+    showToast('Bạn không đủ Xu để mua tài liệu này!', 'danger');
+    return Promise.reject('not_enough_xu');
+}
+```
+Giao dịch mua thành công sẽ cấp quyền truy cập, hiển thị nút "Tải tài liệu" thay cho nút mua, đồng thời trừ Xu trên MockAPI.
+
+#### 5.3. Triển khai Trang Quản trị Admin
+Mã nguồn `admin.js` sử dụng mô hình Tab-based navigation. Dữ liệu bảng (Table) được render động. Khi admin bấm nút "Duyệt", API PUT được gọi để chuyển `trang_thai` tài liệu từ PENDING sang APPROVED. Phân hệ Chat admin đọc mảng dữ liệu `studynotes_chat_threads` để hiển thị cửa sổ chat, cho phép phản hồi trực tiếp với role "admin".
+
+#### 5.4. Quy trình Đăng ký, Đăng nhập và Upload chờ duyệt
+- **Xác thực**: Form login/register kiểm tra Regex tại client. Mật khẩu được băm cơ bản. Dữ liệu user ghi vào `studynotes_current_user`.
+- **Upload**: Giao diện `upload.html` cho phép chèn file hoặc link. Tài liệu tải lên mặc định ở trạng thái PENDING. Người tải lên nhận thưởng Xu ngay lập tức bằng lệnh cập nhật API bất đồng bộ.
+
+---
+
+### CHƯƠNG 6. HIỆN THỰC HÓA PHÂN HỆ VẼ TAY VÀ KIỂM THỬ HỆ THỐNG
+
+#### 6.1. Nguyên lý hoạt động của Canvas vẽ tay trên Summernote
+Ý tưởng độc đáo nhất của StudyNotes là cho phép phác thảo bằng nét vẽ đè lên văn bản Summernote. Chúng em dùng `<canvas>` định vị tuyệt đối (`position: absolute`) và kiểm soát thuộc tính CSS `pointer-events`:
+- Chế độ tắt: `pointer-events: none` cho phép chuột click "xuyên" qua canvas để gõ văn bản.
+- Chế độ bật: `pointer-events: auto` biến canvas thành tấm chắn nhận sự kiện vẽ chuột.
+
+#### 6.2. Giải quyết bài toán sai lệch tọa độ chuột (Canvas Scaling Offset)
+Khi cửa sổ trình duyệt co giãn (Responsive), kích thước hiển thị vật lý của Canvas khác với kích thước đệm logic bên trong, gây ra lỗi vẽ nét bị lệch xa so với con trỏ chuột. Chúng em khắc phục bằng thuật toán chuẩn hóa tọa độ trong `note.js`:
+```javascript
+function getMousePos(evt) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+        x: (evt.clientX - rect.left) * (canvas.width / rect.width), // Chuẩn hóa chiều rộng
+        y: (evt.clientY - rect.top) * (canvas.height / rect.height) // Chuẩn hóa chiều cao
+    };
+}
+```
+Khi sự kiện `mouseup` kết thúc, Canvas tự động xuất base64 bằng `canvas.toDataURL('image/png')` và lưu nền xuống LocalStorage.
+
+#### 6.3. Bảng tổng hợp Kế hoạch và Kết quả Kiểm thử Hệ thống (System Testing)
+Nhóm đã tiến hành kiểm thử toàn diện trên trình duyệt Chrome và thiết bị di động giả lập.
+
+| STT | Phân hệ kiểm thử | Kịch bản kiểm thử | Kết quả mong đợi | Trạng thái |
+|:---:|---|---|---|:---:|
+| 1 | Xác thực (Auth) | Đăng ký tài khoản với email trùng lặp trên MockAPI | Báo lỗi "Tài khoản đã tồn tại" | Đạt |
+| 2 | Xác thực (Auth) | Đăng nhập tài khoản admin mặc định | Mở được menu quản trị Admin | Đạt |
+| 3 | Xác thực (Auth) | Truy cập trực tiếp `note.html` khi chưa đăng nhập | Đẩy về `login.html` | Đạt |
+| 4 | Note & Vẽ | Đổi kích thước cửa sổ trình duyệt khi đang vẽ | Nét vẽ vẫn bám sát đầu con trỏ chuột 100% | Đạt |
+| 5 | Note & Vẽ | Gõ văn bản, chèn ảnh, vẽ nét xanh, rồi F5 tải lại trang | Dữ liệu chữ và ảnh vẽ được load lại đầy đủ | Đạt |
+| 6 | Tài liệu | Lọc tài liệu theo ngành "Công nghệ thông tin" và năm học | Chỉ hiện danh sách tài liệu thỏa mãn điều kiện lọc | Đạt |
+| 7 | Tài liệu | Bấm thả tim (Yêu thích) tài liệu và kiểm tra trang Yêu thích | Tài liệu xuất hiện bên mục Yêu thích, icon đỏ lên | Đạt |
+| 8 | Tài liệu VIP & Xu | Mua tài liệu VIP (100 Xu) khi số dư chỉ có 50 Xu | Báo lỗi "Không đủ Xu" và chặn nút Tải xuống | Đạt |
+| 9 | Tài liệu VIP & Xu | Nạp thẻ 100 Xu tại trang Cá nhân rồi mua lại | Giao dịch thành công, trừ Xu, mở khóa tài liệu | Đạt |
+| 10 | Đánh giá & Báo cáo| Đánh giá 5 sao và gửi báo cáo lỗi "Link hỏng" | Báo cáo bay sang tab Reports của trang Admin | Đạt |
+| 11 | Upload chờ duyệt | Tài khoản sinh viên upload một bộ slide môn OOP | Hiện thông báo thành công, tài liệu trạng thái Pending | Đạt |
+| 12 | Admin Panel | Admin vào tab Duyệt, bấm "Approve" tài liệu slide OOP | Tài liệu hiển thị công khai ra kho tài liệu chính | Đạt |
+| 13 | Admin Panel | Quản trị viên sửa tên Môn học trong bảng môn học | Tên mới được cập nhật lập tức trên toàn hệ thống | Đạt |
+| 14 | Hỗ trợ Chat | Gửi tin nhắn qua cửa sổ chat nhỏ ở góc màn hình | Tin nhắn báo về tab Chats của trang Admin | Đạt |
+| 15 | Tính năng Sync | Mở 2 tab. Tab 1 bấm tải tài liệu | Tab 2 lập tức hiện Toast báo "Bạn vừa tải tài liệu" | Đạt |
+| 16 | Responsive (UI) | Mở trang trên màn hình iPhone SE giả lập | Navbar thu gọn, Sidebar ẩn, lưới card thành 1 cột | Đạt |
+
+---
+
+### KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+
+#### 1. Kết quả đạt được
+Nhóm đã hoàn thành xuất sắc dự án "StudyNotes" với giao diện hiện đại, thân thiện, tương thích đa nền tảng. Hệ thống không chỉ dừng ở mức lưu trữ mà vươn tới một hệ sinh thái học tập hoàn chỉnh với các tính năng vượt trội: ứng dụng ghi chú kết hợp vẽ tay giải quyết triệt để lỗi tọa độ, hệ thống tiền tệ ảo Xu để trao đổi tài liệu chất lượng cao, trang quản trị toàn diện, bảng xếp hạng, và cơ chế xử lý dữ liệu lai (Hybrid) thông minh giúp hệ thống luôn mượt mà.
+
+#### 2. Hạn chế
+Do giới hạn của MockAPI miễn phí và việc chạy ứng dụng Frontend tĩnh, bảo mật dữ liệu còn sơ khai (mật khẩu lưu dạng băm ở client-side). Hình vẽ Canvas đang lưu dưới dạng ảnh tĩnh PNG, chưa hỗ trợ thao tác đồ họa vector (chọn, di chuyển từng nét vẽ).
+
+#### 3. Hướng phát triển tương lai
+- Chuyển đổi công nghệ giao diện sang **React.js** để quản lý trạng thái SPA mạnh mẽ hơn.
+- Xây dựng Backend thực thụ bằng **Node.js (Express) & MongoDB**, tích hợp JSON Web Token (JWT) cho bảo mật.
+- Tích hợp thư viện **Fabric.js** để biến nét vẽ Canvas thành đối tượng vector.
+- Xây dựng tính năng "Phòng học ảo", nơi sinh viên gọi video WebRTC và cùng vẽ chung trên một bảng trắng thời gian thực.
+
+---
+
+### DANH MỤC TÀI LIỆU THAM KHẢO
+
+1. **Lê Hoàng Sơn (2022)**, *Giáo trình Thiết kế và Lập trình Web chuyên nghiệp*, NXB Bách Khoa Hà Nội.
+2. **Mozilla Developer Network (MDN)**, *HTML5, Web Storage API, and Canvas Reference*, [https://developer.mozilla.org](https://developer.mozilla.org).
+3. **Bootstrap Core Team (2025)**, *Bootstrap v5.3 Documentation*, [https://getbootstrap.com](https://getbootstrap.com).
+4. **jQuery Foundation (2024)**, *jQuery API Documentation*, [https://api.jquery.com](https://api.jquery.com).
+5. **Summernote Team**, *Summernote WYSIWYG Editor API*, [https://summernote.org](https://summernote.org).
+6. **MockAPI**, *RESTful API Mocking Tool Documentation*, [https://mockapi.io](https://mockapi.io).
+7. **DiceBear**, *Open Source Avatar Generator API*, [https://www.dicebear.com](https://www.dicebear.com).
+8. **Pollinations AI**, *Image Generation API Documentation*, [https://pollinations.ai](https://pollinations.ai).
+9. **Kyle Simpson (2020)**, *You Don't Know JS Yet: Get Started*, O'Reilly Media.
+10. **W3Schools**, *CSS Flexbox and Grid Layout Tutorials*, [https://www.w3schools.com](https://www.w3schools.com).

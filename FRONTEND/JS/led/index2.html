@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Thao Tác DOM - Lab 07</title>
+</head>
+<body>
+  <h1 id="title">Chào Mừng</h1>
+  <p id="icon">😊</p>
+  <p id="description">Đây là ứng dụng thao tác DOM</p>
+  <button onclick="thaydoinoidung()">Thay Đổi Nội Dung</button>
+  <svg></svg>
+  <button onclick="thaydoiicon()">Thay Đổi Icon</button>
+  <button onclick="reset()">Khôi Phục</button>
+  <script>
+    const initialState = {
+      title: 'Chào Mừng',
+      icon: '😊',
+      description: 'Đây là ứng dụng thao tác DOM'
+    };
+    const titleEl = document.getElementById('title');
+    const iconEl = document.getElementById('icon');
+    const descriptionEl = document.getElementById('description');
+    function thaydoinoidung() {
+      titleEl.innerText = 'Nội Dung Đã Thay Đổi!';
+      descriptionEl.innerText = 'Bạn đã bấm nút!';
+    }
+    function thaydoiicon() {
+      iconEl.innerText = iconEl.innerText === '😊' ? '🎉' : '😊';
+    }
+    function reset() {
+      titleEl.innerText = initialState.title;
+      iconEl.innerText = initialState.icon;
+      descriptionEl.innerText = initialState.description;
+    }
+  </script>
+</body>
+</html>

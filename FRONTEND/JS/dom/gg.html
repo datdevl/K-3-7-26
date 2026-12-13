@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Truy Xuất ID</title>
+</head>
+<body>
+
+  <a id="mylink" href="https://google.com">Click vào đây</a>
+  <a id="link" href=""></a>
+
+  <script>
+    // truy xuất phần tử bằng id
+    const link = document.getElementById("mylink");
+
+    console.log("Nội dung thẻ a: " + link.innerHTML);
+    console.log("Đường dẫn (property): " + link.href);
+
+    const currentHref = link.getAttribute("href");
+    console.log("Đường dẫn (attribute): " + currentHref);
+
+    // sửa thuộc tính
+    link.setAttribute("href","https://youtube.com");
+    console.log("Đường dẫn mới: "+link.href);
+    link.setAttribute("target","_blank");
+    console.log("Thuộc tính target"+link.getAttribute("target"));
+  </script>
+
+</body>
+</html>

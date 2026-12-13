@@ -1,0 +1,31 @@
+{
+    "students":[
+        {
+            "id":"1",
+            "maSinhVien":"1871020202",
+            "hoten":"Lê Văn Đạt",
+            "tuoi":"20",
+            "chuyenNganh":"Công nghệ thông tin",
+            "diemTrungBinh":"8.5",
+            "hocBong":true
+        },
+        {
+            "id":"2",
+            "maSinhVien":"1871020203",
+            "hoten":"Ngô Thanh Hà",
+            "tuoi":"20",
+            "chuyenNganh":"Khoa học máy tính",
+            "diemTrungBinh":"8.0",
+            "hocBong":true
+        },
+        {
+            "id":"3",
+            "maSinhVien":"1903020204",
+            "hoten":"Nguyễn Chí Đạt",
+            "tuoi":"20",
+            "chuyenNganh":"Công nghệ thông tin",
+            "diemTrungBinh":"8.5",
+            "hocBong":true
+        }
+    ]
+}

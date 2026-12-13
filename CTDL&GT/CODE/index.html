@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rabin-Karp Ultra Visualizer Pro</title>
+    <style>
+        :root {
+            /* Hệ màu Neon tối thượng cực sắc nét */
+            --bg-deep: #060913;
+            --bg-surface: #0f1526;
+            --bg-panel: #172037;
+            --neon-cyan: #00f2fe;
+            --neon-magenta: #f15bb5;
+            --neon-green: #00b894;
+            --neon-yellow: #fffa65;
+            --neon-orange: #ff9f43;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            
+            /* Shadows phát quang diện rộng */
+            --glow-cyan: 0 0 20px rgba(0, 242, 254, 0.6);
+            --glow-magenta: 0 0 20px rgba(241, 91, 181, 0.6);
+            --glow-green: 0 0 20px rgba(0, 184, 148, 0.6);
+            --glow-yellow: 0 0 20px rgba(255, 250, 101, 0.4);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .title-container {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            text-shadow: 0 0 30px rgba(0, 242, 254, 0.1);
+        }
+
+        .title-container p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-top: 8px;
+        }
+
+        /* Bố cục lưới Dashboard lớn */
+        .workspace {
+            width: 100%;
+            max-width: 1300px;
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1000px) {
+            .workspace { grid-template-columns: 1fr; }
+        }
+
+        /* KHỐI TRÁI: Bảng điều khiển cao cấp */
+        .panel-control {
+            background: var(--bg-surface);
+            border-radius: 18px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--neon-cyan);
+            border-bottom: 2px solid rgba(255,255,255,0.05);
+            padding-bottom: 10px;
+        }
+
+        .input-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-box label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .input-box input {
+            background: var(--bg-deep);
+            border: 2px solid #2d3748;
+            border-radius: 10px;
+            padding: 14px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            transition: all 0.3s;
+        }
+
+        .input-box input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+
+        .btn-start { background: linear-gradient(135deg, #00b894, #00cec9); box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3); }
+        .btn-next { background: linear-gradient(135deg, #ff9f43, #feca57); color: #000; box-shadow: 0 5px 15px rgba(255, 159, 67, 0.3); }
+        .btn-reset { background: linear-gradient(135deg, #ff4757, #ff6b81); box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3); }
+
+        button:disabled {
+            background: #2d3748 !important;
+            color: #718096 !important;
+            box-shadow: none !important;
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        /* KHỐI PHẢI: Toàn bộ khu vực mô phỏng đồ họa siêu to */
+        .panel-display {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .visualizer-board {
+            background: var(--bg-surface);
+            border-radius: 18px;
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            overflow-x: auto;
+        }
+
+        .rail {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            height: 65px;
+        }
+        .rail:last-child { margin-bottom: 0; }
+
+        .rail-name {
+            width: 110px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cells-container { display: flex; position: relative; }
+
+        /* Ô CHỮ SIÊU TO RÕ NÉT */
+        .mega-cell {
+            width: 54px;
+            height: 54px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.02);
+            border: 2px solid #2d3748;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Consolas', monospace;
+            font-weight: 800;
+            font-size: 1.6rem;
+            margin-right: 8px;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            flex-shrink: 0;
+        }
+
+        /* Các lớp CSS trạng thái màu rực rỡ */
+        .mega-cell.scan-window {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 242, 254, 0.08);
+            box-shadow: inset 0 0 12px rgba(0, 242, 254, 0.2);
+        }
+
+        .mega-cell.pattern-core {
+            background: linear-gradient(135deg, #f15bb5, #9b5de5);
+            border-color: transparent;
+            box-shadow: var(--glow-magenta);
+        }
+
+        .mega-cell.hash-alert {
+            border-color: var(--neon-yellow);
+            background: rgba(255, 250, 101, 0.15);
+            box-shadow: var(--glow-yellow);
+            animation: tremor 0.3s infinite alternate;
+        }
+
+        .mega-cell.match-perfect {
+            background: linear-gradient(135deg, #00b894, #55efc4);
+            border-color: transparent;
+            box-shadow: var(--glow-green);
+        }
+
+        @keyframes tremor {
+            from { transform: translateY(0); } to { transform: translateY(-3px); }
+        }
+
+        /* KHU VỰC THẺ ĐỒ HỌA MÃ BĂM PHÍA DƯỚI */
+        .hash-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .hash-grid { grid-template-columns: 1fr; }
+        }
+
+        .hash-card {
+            background: var(--bg-surface);
+            border-radius: 18px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-header-pro {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        .card-header-pro span { font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .hash-value-box {
+            background: var(--bg-panel);
+            padding: 20px;
+            border-radius: 12px;
+            font-family: 'Consolas', monospace;
+            font-size: 2.2rem;
+            font-weight: 900;
+            text-align: center;
+            letter-spacing: 2px;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        /* Khối giải trình thời gian thực toán học */
+        .math-rolling-bar {
+            margin-top: 15px;
+            background: var(--bg-panel);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-family: monospace;
+            color: var(--neon-cyan);
+            border-left: 3px solid var(--neon-cyan);
+        }
+
+        /* Khối Log hệ thống rộng toàn diện */
+        .log-panel {
+            background: linear-gradient(135deg, #0f1526 0%, #17213a 100%);
+            border-radius: 18px;
+            padding: 25px;
+            border-left: 6px solid var(--neon-cyan);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .log-text {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            font-weight: 600;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="title-container">
+        <h1>Rabin-Karp Ultra Visualizer Pro ⚡</h1>
+        <p>Hệ thống giả lập và phân tích đồ họa Rolling Hash kích thước lớn</p>
+    </div>
+
+    <div class="workspace">
+        
+        <div class="panel-control">
+            <div class="panel-title"><i class="fas fa-sliders"></i> Cấu hình dữ liệu</div>
+            <div class="input-box">
+                <label for="textInput">Văn bản gốc (Text)</label>
+                <input type="text" id="textInput" value="AABABAAACAADA">
+            </div>
+            <div class="input-box">
+                <label for="patternInput">Mẫu tìm kiếm (Pattern)</label>
+                <input type="text" id="patternInput" value="AACA">
+            </div>
+            <div class="btn-grid">
+                <button class="btn-start" id="btnStart" onclick="startSimulation()"><i class="fas fa-play-css"></i> Khởi Động Hệ Thống</button>
+                <button class="btn-next" id="btnNext" onclick="nextStep()" disabled><i class="fas fa-arrow-right-long"></i> Bước Tiếp Theo</button>
+                <button class="btn-reset" id="btnReset" onclick="resetSimulation()"><i class="fas fa-arrow-rotate-left"></i> Làm Mới</button>
+            </div>
+        </div>
+
+        <div class="panel-display">
+            
+            <div class="visualizer-board">
+                <div class="rail">
+                    <div class="rail-name">Text</div>
+                    <div class="cells-container" id="textCells"></div>
+                </div>
+                <div class="rail" style="margin-top: 35px;">
+                    <div class="rail-name">Pattern</div>
+                    <div class="cells-container" id="patternCells" style="position: relative; left: 0px; transition: left 0.4s cubic-bezier(0.19, 1, 0.22, 1);"></div>
+                </div>
+            </div>
+
+            <div class="hash-grid">
+                <div class="hash-card">
+                    <div class="card-header-pro" style="color: var(--neon-magenta);">
+                        <span><i class="fas fa-fingerprint"></i> Hash Mẫu (Pattern)</span>
+                        <small style="opacity: 0.6;">Cố định</small>
+                    </div>
+                    <div class="hash-value-box" id="patternHash" style="color: var(--neon-magenta); text-shadow: var(--glow-magenta);">--</div>
+                    <div class="math-rolling-bar" style="color: var(--neon-magenta); border-left-color: var(--neon-magenta);">
+                        H(P) = Tổng (Ký tự * Cơ số^(m-1-i)) % 101
+                    </div>
+                </div>
+
+                <div class="hash-card">
+                    <div class="card-header-pro" style="color: var(--neon-cyan);">
+                        <span><i class="fas fa-eye"></i> Hash Cửa Sổ (Text)</span>
+                        <small id="hashModeLabel" style="color: var(--neon-yellow);">Đang chờ...</small>
+                    </div>
+                    <div class="hash-value-box" id="windowHash" style="color: var(--neon-cyan); text-shadow: var(--glow-cyan);">--</div>
+                    <div class="math-rolling-bar" id="mathFormulaBox">
+                        H(W) = Công thức băm cuộn tịnh tiến
+                    </div>
+                </div>
+            </div>
+
+            <div class="log-panel">
+                <div style="font-size: 0.85rem; text-transform: uppercase; color: var(--neon-cyan); margin-bottom: 8px; font-weight: 800; letter-spacing: 1px;">
+                    <i class="fas fa-terminal"></i> Hệ thống log giải trình
+                </div>
+                <div class="log-text" id="logPanel">
+                    Hệ thống đang ở trạng thái nghỉ. Vui lòng bấm [Khởi Động Hệ Thống] để nạp chuỗi và dựng đồ họa cấu trúc băm.
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let text = "";
+        let pattern = "";
+        let steps = [];
+        let currentStepIndex = 0;
+        const CELL_TOTAL_WIDTH = 62; // 54px Chiều rộng ô + 8px Khoảng cách lề phải
+
+        const BASE = 26;       
+        const PRIME = 101;     
+
+        function startSimulation() {
+            text = document.getElementById("textInput").value.trim();
+            pattern = document.getElementById("patternInput").value.trim();
+
+            if (!text || !pattern || pattern.length > text.length) {
+                alert("Vui lòng cấu hình dữ liệu chuỗi đầu vào hợp lệ!");
+                return;
+            }
+
+            renderMegaCells();
+            generateRabinKarpProSteps();
+
+            currentStepIndex = 0;
+            document.getElementById("btnNext").disabled = false;
+            document.getElementById("btnStart").disabled = true;
+            document.getElementById("textInput").disabled = true;
+            document.getElementById("patternInput").disabled = true;
+
+            executeStep(0);
+        }
+
+        function renderMegaCells() {
+            const textCells = document.getElementById("textCells");
+            textCells.innerHTML = "";
+            for (let i = 0; i < text.length; i++) {
+                textCells.innerHTML += `<div class="mega-cell" id="t-cell-${i}">${text[i]}</div>`;
+            }
+
+            const patternCells = document.getElementById("patternCells");
+            patternCells.innerHTML = "";
+            patternCells.style.left = "0px";
+            for (let i = 0; i < pattern.length; i++) {
+                patternCells.innerHTML += `<div class="mega-cell pattern-core" id="p-cell-${i}">${pattern[i]}</div>`;
+            }
+        }
+
+        function generateRabinKarpProSteps() {
+            steps = [];
+            const n = text.length;
+            const m = pattern.length;
+            
+            let pHash = 0; 
+            let tHash = 0; 
+            let h = 1;
+
+            for (let i = 0; i < m - 1; i++) {
+                h = (h * BASE) % PRIME;
+            }
+
+            for (let i = 0; i < m; i++) {
+                pHash = (BASE * pHash + pattern.charCodeAt(i)) % PRIME;
+                tHash = (BASE * tHash + text.charCodeAt(i)) % PRIME;
+            }
+
+            for (let i = 0; i <= n - m; i++) {
+                
+                steps.push({
+                    type: "CHECK_HASH",
+                    index: i,
+                    pHash: pHash,
+                    tHash: tHash,
+                    mode: i === 0 ? "Băm trực tiếp" : "Cuộn Rolling",
+                    formula: i === 0 ? `Tính trực tiếp m ô đầu tiên` : `Mã băm dịch chuyển mượt từ ô vị trí ${i-1}`,
+                    info: `Hệ thống di chuyển tới vị trí ô số ${i}. Thực hiện lấy mã băm so sánh: Mã băm mẫu là ${pHash} đối chiếu với mã băm ô cửa sổ hiện hành là ${tHash}.`
+                });
+
+                if (pHash === tHash) {
+                    steps.push({
+                        type: "HASH_ALERT",
+                        index: i, pHash: pHash, tHash: tHash,
+                        mode: "Khớp mã băm",
+                        formula: `Cảnh báo: Phát hiện mã băm bằng nhau!`,
+                        info: `🚨 PHÁT HIỆN TRÙNG MÃ BĂM (${pHash} == ${tHash}). Tiến hành quét sâu từng ký tự đơn lẻ để loại trừ rủi ro trùng lặp ngẫu nhiên (Spurious Hit).`
+                    });
+
+                    let j = 0;
+                    while (j < m && text[i + j] === pattern[j]) { j++; }
+
+                    if (j === m) {
+                        steps.push({
+                            type: "MATCH_PERFECT",
+                            index: i, pHash: pHash, tHash: tHash,
+                            mode: "Khớp Tuyệt Đối",
+                            formula: `SUCCESS: Khớp 100% ký tự`,
+                            info: `🎉 THÀNH CÔNG MỸ MÃN! Toàn bộ ký tự trong cửa sổ khớp hoàn toàn với mẫu. Xác nhận Pattern xuất hiện tại vị trí index ${i}.`
+                        });
+                    } else {
+                        steps.push({
+                            type: "SPURIOUS",
+                            index: i, pHash: pHash, tHash: tHash,
+                            mode: "Xung Đột Băm",
+                            formula: `Spurious Hit: Trùng băm sai ký tự`,
+                            info: `⚠️ XUNG ĐỘT BĂM (Spurious Hit)! Mặc dù giá trị Hash đều là ${pHash}, nhưng ký tự chữ thực tế bên trong lại không trùng nhau.`
+                        });
+                    }
+                }
+
+                if (i < n - m) {
+                    let nextHash = (BASE * (tHash - text.charCodeAt(i) * h) + text.charCodeAt(i + m)) % PRIME;
+                    if (nextHash < 0) nextHash += PRIME;
+
+                    steps.push({
+                        type: "ROLL_PROGRESS",
+                        index: i,
+                        pHash: pHash,
+                        tHash: tHash,
+                        mode: "Đang cuộn...",
+                        formula: `Dịch phải: [Bỏ ${text[i]}] -> [Nhân ${BASE}] -> [Thêm ${text[i+m]}]`,
+                        info: `Thực hiện Rolling Hash: Trượt cửa sổ sang phải 1 ô. Loại bỏ giá trị ký tự đầu '${text[i]}', nhân dịch hệ cơ số, nạp ký tự mới '${text[i + m]}'. Mã băm lượt kế tiếp sẽ là ${nextHash}.`
+                    });
+                    tHash = nextHash;
+                }
+            }
+            steps.push({ type: "END", info: "🏁 THÔNG BÁO: Đã rà quét toàn vẹn chuỗi dữ liệu trên văn bản gốc. Thuật toán kết thúc tác vụ." });
+        }
+
+        function executeStep(stepIdx) {
+            if (stepIdx >= steps.length) return;
+            const step = steps[stepIdx];
+
+            document.getElementById("logPanel").innerHTML = `<strong>HÀNH ĐỘNG:</strong> ${step.info}`;
+            
+            if (step.type === "END") {
+                document.getElementById("btnNext").disabled = true;
+                return;
+            }
+
+            // Đổ thông tin dữ liệu tính toán lên bảng giám sát
+            document.getElementById("patternHash").innerText = step.pHash;
+            document.getElementById("windowHash").innerText = step.tHash;
+            document.getElementById("hashModeLabel").innerText = step.mode;
+            document.getElementById("mathFormulaBox").innerText = step.formula;
+
+            // Xóa bỏ toàn bộ class trạng thái cũ của ô chữ Text
+            document.querySelectorAll('#textCells .mega-cell').forEach(c => c.className = 'mega-cell');
+
+            // Đẩy thanh mẫu chạy mượt mà theo trục tọa độ X
+            const patternCells = document.getElementById("patternCells");
+            patternCells.style.left = `${step.index * CELL_TOTAL_WIDTH}px`;
+
+            const m = pattern.length;
+
+            // Cập nhật hiệu ứng màu phát quang dựa trên các bước log
+            if (step.type === "CHECK_HASH" || step.type === "ROLL_PROGRESS") {
+                for (let k = 0; k < m; k++) {
+                    document.getElementById(`t-cell-${step.index + k}`).classList.add('scan-window');
+                }
+            } 
+            else if (step.type === "HASH_ALERT" || step.type === "SPURIOUS") {
+                for (let k = 0; k < m; k++) {
+                    document.getElementById(`t-cell-${step.index + k}`).classList.add('hash-alert');
+                }
+            } 
+            else if (step.type === "MATCH_PERFECT") {
+                for (let k = 0; k < m; k++) {
+                    document.getElementById(`t-cell-${step.index + k}`).classList.add('match-perfect');
+                }
+            }
+        }
+
+        function nextStep() {
+            if (currentStepIndex < steps.length - 1) {
+                currentStepIndex++;
+                executeStep(currentStepIndex);
+            }
+        }
+
+        function resetSimulation() {
+            document.getElementById("btnStart").disabled = false;
+            document.getElementById("btnNext").disabled = true;
+            document.getElementById("textInput").disabled = false;
+            document.getElementById("patternInput").disabled = false;
+            document.getElementById("textCells").innerHTML = "";
+            document.getElementById("patternCells").innerHTML = "";
+            document.getElementById("patternCells").style.left = "0px";
+            document.getElementById("patternHash").innerText = "--";
+            document.getElementById("windowHash").innerText = "--";
+            document.getElementById("hashModeLabel").innerText = "Đang chờ...";
+            document.getElementById("mathFormulaBox").innerText = "H(W) = Công thức băm cuộn tịnh tiến";
+            document.getElementById("logPanel").innerHTML = "Hệ thống đang ở trạng thái nghỉ. Vui lòng bấm [Khởi Động Hệ Thống] để nạp chuỗi và dựng đồ họa cấu trúc băm.";
+            currentStepIndex = 0;
+            steps = [];
+        }
+    </script>
+</body>
+</html>

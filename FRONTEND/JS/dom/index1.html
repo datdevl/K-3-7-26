@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Truy Xuất DocumentTag</title>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <p>Nội dung thứ nhất</p>
+<p>Nội dung thứ hai</p>
+<div>Đây là thẻ div, không phải thẻ p</div>
+<script>
+// Truy xuất tất cả thẻ <p>
+    const paragraphs = 
+    document.getElementsByTagName("p");
+    // Xem số lượng thẻ <p> tìm thấy
+    console.log("Số lượng thẻ p: " + paragraphs.length); 
+    // Truy xuất nội dung thẻ đầu tiên (index 0)
+    console.log("Thẻ 1: " + paragraphs[0].innerHTML);
+    // Truy xuất nội dung thẻ thứ hai (index 1)
+console.log("Thẻ 2: " + paragraphs[1].innerHTML)
+</script>
+</body>
+</html>

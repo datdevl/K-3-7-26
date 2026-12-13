@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Truy Xuất ID</title>
+</head>
+<body>
+  <p id="item1">Nội dung thứ nhất</p>
+  <p id="item2">Nội dung thứ hai</p>
+  <div>Đây là thẻ div, không phải thẻ p</div>
+  <script>
+    const p1 = document.getElementById("item1");
+    const p2 = document.getElementById("item2");
+    console.log("Thẻ 1: " + p1.innerHTML);
+    console.log("Thẻ 2: " + p2.innerHTML);
+  </script>
+
+</body>
+</html>

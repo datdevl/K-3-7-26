@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BẬT TẮT BÓNG ĐÈN</title>
+</head>
+<body>
+  <h1>Công tắc bật/tắt bóng đèn</h1>
+  <img id="bulb" src="./off.png">
+  <br><br>
+  <!-- Nút bật/tắt -->
+  <button onclick="toggleLight()">Bật / Tắt</button>
+  <script>
+    let isOn = false; // trạng thái ban đầu: tắt
+    function toggleLight() {
+      const bulb = document.getElementById("bulb");
+      if (isOn) {
+        bulb.src = "./off.png";
+        isOn = false;
+      } else {
+        bulb.src = "./on.png";
+        isOn = true;
+      }
+    }
+  </script>
+</body>
+</html>

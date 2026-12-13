@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Truy Xuất Class</title>
+</head>
+<body>
+  <p class="item1">Nội dung thứ nhất</p>
+  <p class="item2">Nội dung thứ hai</p>
+  <div>Đây là thẻ div, không phải thẻ p</div>
+  <script>
+    const paragraphs = document.getElementsByClassName("item");
+    console.log("Số lượng thẻ p: " + paragraphs.length);
+    console.log("Thẻ 1: " + paragraphs[0].innerHTML);
+    console.log("Thẻ 2: " + paragraphs[1].innerHTML);
+  </script>
+
+</body>
+</html>

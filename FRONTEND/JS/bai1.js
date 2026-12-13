@@ -1,0 +1,29 @@
+//de 1
+var oto = {
+    hangxe: "Honda",
+    mausac: "Den",
+    sx: 2025,
+    giaxe: 9999,
+    cout:function(){
+        console.log("Hãng xe: "+ this.hangxe);
+        console.log("Màu: "+ this.mausac);
+        console.log("Năm sản xuất: "+this.sx);
+        console.log("Tiền: "+ this.giaxe);
+        console.log("_______");
+    },
+};
+oto.cout();
+// de 2-3
+var listOto = ["HonDa","Vinfast","BMW"];
+for (i=0; i<listOto.length;i++){
+    console.log(listOto[i]);
+    console.log("_______");
+}
+//de4
+listOto.push("Ford");
+oto.cout();
+console.log("_______");
+//de5
+listOto.splice(1,1);
+oto.cout();
+console.log("_______");

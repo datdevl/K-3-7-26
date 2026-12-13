@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title></title>
+</head>
+<body>
+<h2 id="title">Hello Event</h2>
+<button id="btn">Đổi giao diện</button>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    const btn = document.getElementById("btn");
+    const title = document.getElementById("title");
+    btn.addEventListener("click", function(){
+        title.innerText = "Ban vua Click vao nut";
+        title.classList.toggle("active");
+    });
+});
+</script>
+</body>
+</html>

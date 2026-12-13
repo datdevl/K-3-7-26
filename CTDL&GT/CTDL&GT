@@ -1,0 +1,28 @@
+BÀI TẬP LỚP CẤU TRÚC DỮ LIỆU & GIẢI THUẬT
+-----
+Nhà cung cấp: Tên nhà cung cấp (string), Địa chỉ (string), Tiền vốn (double)
+---
+YÊU CẦU
+Tối thiểu: 20 chức năng [20-35] chức năng
+Độ dài: tối thiểu 25 trang
+---
+BÀI BÁO CÁO GỒM:
+-1-
+GIỚI THIỆU: mục tiêu, ý tưởng dự án
+-2-
+THIẾT KẾ: cấu trúc dữ liệu, sơ đồ chương trình
+-3- 
+CÀI ĐẶT: mô tả các hàm chính
+-4- 
+THỬ NGHIỆM: kết quả chạy, bảng so sánh hiệu quả các thuật toán sắp xếp
+-5-
+KẾT LUẬN: bài học rút ra, khó khăn, hướng phát triển
+-6- 
+PHỤ LỤC: toàn bộ mã CODE
+========================
+SỬ DỤNG 1-=4 cấu trúc dữ liệu
+1	danh sách liên kết đơn
+2	danh sách liên kết đôi
+3	
+4	
+5	
